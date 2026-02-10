@@ -54,7 +54,7 @@ func TestAuthMiddleware(t *testing.T) {
 			expectedError:  "EMPTY_TOKEN",
 		},
 		{
-			name:           "Token too short returns 401",
+			name:           "Malformed token returns 401",
 			authHeader:     "Bearer short",
 			expectedStatus: http.StatusUnauthorized,
 			expectedError:  "INVALID_TOKEN",
@@ -383,6 +383,16 @@ func TestParseJWTClaims(t *testing.T) {
 				Subject: "user123",
 				Email:   "user@example.com",
 				Roles:   []string{"admin"},
+			}),
+			expectError: false,
+		},
+		{
+			name: "Expired token is accepted in mock mode",
+			token: createMockJWT(UserClaims{
+				Subject:   "user123",
+				Email:     "user@example.com",
+				Roles:     []string{"admin"},
+				ExpiresAt: 1,
 			}),
 			expectError: false,
 		},
