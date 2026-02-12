@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/bitovi-corp/auth-middleware-go/models"
 )
@@ -30,7 +31,7 @@ func AuthMiddleware(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Get Authorization header
 		authHeader := r.Header.Get("Authorization")
-		
+
 		if authHeader == "" {
 			writeUnauthorizedError(w, "MISSING_TOKEN", "Authorization header is required")
 			return
@@ -46,13 +47,6 @@ func AuthMiddleware(next http.HandlerFunc) http.HandlerFunc {
 		token := parts[1]
 		if token == "" {
 			writeUnauthorizedError(w, "EMPTY_TOKEN", "Token cannot be empty")
-			return
-		}
-
-		// Simple token validation (in production, validate JWT signature and claims)
-		// For this example, we'll accept any non-empty token that looks like a JWT
-		if !isValidToken(token) {
-			writeUnauthorizedError(w, "INVALID_TOKEN", "Invalid or expired token")
 			return
 		}
 
@@ -72,13 +66,6 @@ func AuthMiddleware(next http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
-// isValidToken performs basic token validation
-// In production, this would validate JWT signature, expiration, etc.
-func isValidToken(token string) bool {
-	// For demo purposes, accept tokens that are at least 20 characters
-	// In production, use a proper JWT library like github.com/golang-jwt/jwt
-	return len(token) >= 20
-}
 // parseJWTClaims extracts and decodes the JWT payload
 // In mock mode, we parse the claims without verifying the signature
 func parseJWTClaims(token string) (*UserClaims, error) {
@@ -98,6 +85,14 @@ func parseJWTClaims(token string) (*UserClaims, error) {
 	var claims UserClaims
 	if err := json.Unmarshal(payload, &claims); err != nil {
 		return nil, err
+	}
+
+	// Warn on expired tokens but accept in mock mode
+	if claims.ExpiresAt > 0 {
+		expiration := time.Unix(claims.ExpiresAt, 0)
+		if expiration.Before(time.Now()) {
+			log.Printf("Token is expired but accepted in mock mode. exp=%s", expiration.Format(time.RFC3339))
+		}
 	}
 
 	return &claims, nil
@@ -187,12 +182,12 @@ func hasAllRoles(userRoles []string, requiredRoles []string) bool {
 func writeUnauthorizedError(w http.ResponseWriter, code, message string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusUnauthorized)
-	
+
 	errorResp := models.ErrorResponse{
 		Code:    code,
 		Message: message,
 	}
-	
+
 	if err := json.NewEncoder(w).Encode(errorResp); err != nil {
 		log.Printf("Error encoding unauthorized response: %v", err)
 	}
@@ -202,12 +197,12 @@ func writeUnauthorizedError(w http.ResponseWriter, code, message string) {
 func writeForbiddenError(w http.ResponseWriter, code, message string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusForbidden)
-	
+
 	errorResp := models.ErrorResponse{
 		Code:    code,
 		Message: message,
 	}
-	
+
 	if err := json.NewEncoder(w).Encode(errorResp); err != nil {
 		log.Printf("Error encoding forbidden response: %v", err)
 	}
