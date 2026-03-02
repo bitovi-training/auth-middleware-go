@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/bitovi-corp/auth-middleware-go/models"
+	"github.com/bitovi-training/auth-middleware-go/models"
 )
 
 // contextKey is a custom type for context keys to avoid collisions

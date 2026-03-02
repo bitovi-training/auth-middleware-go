@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/bitovi-corp/auth-middleware-go/models"
+	"github.com/bitovi-training/auth-middleware-go/models"
 )
 
 func TestAuthMiddleware(t *testing.T) {

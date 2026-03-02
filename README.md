@@ -15,7 +15,7 @@ A reusable Go middleware package for Bearer token authentication and role-based 
 ## Installation
 
 ```bash
-go get github.com/bitovi-corp/auth-middleware-go
+go get github.com/bitovi-training/auth-middleware-go
 ```
 
 ## Usage
@@ -26,7 +26,7 @@ Validate Bearer tokens without role checks:
 
 ```go
 import (
-    authmiddleware "github.com/bitovi-corp/auth-middleware-go/middleware"
+    authmiddleware "github.com/bitovi-training/auth-middleware-go/middleware"
 )
 
 func main() {
